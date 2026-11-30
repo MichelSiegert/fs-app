@@ -150,11 +150,11 @@ export default function MinecraftComponent() {
                                 </span>
                             </div>
                             
-                            <div className='p-4 text-3xl'>
+                            <div className='text-3xl'>
                                 Der Server supported &quot;<span className='font-semibold'>SocketSVC</span>&quot; falls ihr mit den Leuten auf dem Server reden wollt.
                             </div> 
 
-                            <div className="p-4 text-3xl font-extralight">
+                            <div className=" text-3xl font-extralight">
                                Der Server nutzt eine Whitelist. Frag bei den Fachschaftlern um da reinzukommen, wir leiten das an den Server Admin weiter.
                             </div>
 
