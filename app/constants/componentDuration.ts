@@ -14,4 +14,5 @@ export const COMPONENT_DURATIONS: Record<string, number> = {
   helfen: 30 * 1000,
   wa: 20 * 1000,
   CEC: 20  * 1000,
+  Event: 20 * 1000
 };
