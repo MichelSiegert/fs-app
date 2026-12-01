@@ -1,5 +1,3 @@
-
-
 export const COMPONENT_DURATIONS: Record<string, number> = {
   chess: 45 * 1000,
   minecraft: 15 * 1000,

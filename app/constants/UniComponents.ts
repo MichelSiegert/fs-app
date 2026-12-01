@@ -1,7 +1,7 @@
-import { AltklausurenComponent } from "../components/AltklausurenComponent";
-import { ChristmasEventComponent } from "../components/ChristmasEventComponent";
-import { HelfendenComponent } from "../components/HelfendenComponent";
-import { WAComponent } from "../components/WAComponent";
+import { AltklausurenComponent } from "../pages/AltklausurenComponent";
+import { ChristmasEventComponent } from "../pages/ChristmasEventComponent";
+import { HelfendenComponent } from "../pages/HelfendenComponent";
+import { WAComponent } from "../pages/WAComponent";
 
 
 export const UNI_ITEMS = [

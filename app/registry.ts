@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import CoffeeComponent from './CoffeeComponent';
-import { MensaComponent } from './MensaComponent';
-import { BusComponent } from './BusComponent';
-import { ROLLED_POOLS, RolledPool } from '../constants/rolledPools';
+import CoffeeComponent from './pages/CoffeeComponent';
+import { MensaComponent } from './pages/MensaComponent';
+import { BusComponent } from './pages/BusComponent';
+import { ROLLED_POOLS, RolledPool } from './constants/rolledPools';
 
 export interface DashboardComponentConfig {
     id: string;

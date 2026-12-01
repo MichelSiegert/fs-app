@@ -1,5 +1,5 @@
 import { Rankings } from "@/app/data/Rankings";
-import { TierListComponent } from "./TierlistComponent";
+import { TierListComponent } from "../components/TierlistComponent";
 
 const ranking = Rankings[Math.floor(Math.random()*Rankings.length)];
 

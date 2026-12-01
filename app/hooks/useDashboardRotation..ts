@@ -5,7 +5,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { COMPONENT_PRIORITIES } from '../constants/componentPriorities';
 import { COMPONENT_DURATIONS } from '../constants/componentDuration';
-import { DASHBOARD_COMPONENTS } from '../components/registry';
+import { DASHBOARD_COMPONENTS } from '../registry';
 
 
 
