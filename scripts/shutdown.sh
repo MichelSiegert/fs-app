@@ -16,6 +16,8 @@ else
     fi
 fi
 
-if [ "$ONLINE" = "false" ] || [ "$PLAYERS_CONNECTED" -eq 0 ]; then
+HOUR=$((10#$(date +%H)))
+
+if [ "$ONLINE" = "false" ] || [ "$PLAYERS_CONNECTED" -eq 0 ] || { [ "$HOUR" -ge 0 ] && [ "$HOUR" -lt 6 ]; }; then
 	poweroff
 fi
