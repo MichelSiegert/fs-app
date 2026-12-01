@@ -6,7 +6,6 @@ import { MensaComponent } from './pages/MensaComponent';
 import { BusComponent } from './pages/BusComponent';
 import { RolledPool } from './types/RolledPool';
 import { ROLLED_POOLS } from './constants/rolledPools';
-import { EventComponent } from './pages/EventComponent';
 
 export interface DashboardComponentConfig {
     id: string;
