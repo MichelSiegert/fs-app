@@ -1,16 +1,9 @@
-import type React from 'react';
 import { RECREATIONAL_ITEMS } from './recreationalComponents';
 import { UNI_ITEMS } from './UniComponents';
+import { RolledItem } from '../types/RolledItem';
+import { RolledPool } from '../types/RolledPool';
 
-export interface RolledItem {
-    id: string;
-    component?: React.ComponentType;
-}
 
-export interface RolledPool {
-    items: readonly RolledItem[];
-    pick: (excludeId?: string) => RolledItem;
-}
 
 function pickRandom<T extends RolledItem>(items: readonly T[], excludeId?: string): T {
     const candidates = items.filter((item) => item.id !== excludeId);

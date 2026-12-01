@@ -222,9 +222,9 @@ export function GapminderQuizComponent({
 
   return (
     <div className="w-full h-full mx-auto flex flex-col justify-center">
-      <div className="relative w-full h-full rounded-2xl border border-zinc-200 bg-white shadow-md flex flex-col justify-between items-center text-center gap-6 p-6 sm:p-10 overflow-hidden">
+      <div className="relative w-full h-full rounded-2xl border border-zinc-200 bg-white shadow-md flex flex-col justify-between items-center text-center gap-6 p-10 overflow-hidden">
         <div className="w-full max-w-5xl pt-2">
-          <h2 className="text-3xl sm:text-5xl font-black text-zinc-900 tracking-tight leading-tight">
+          <h2 className="text-5xl font-black text-zinc-900 tracking-tight leading-tight">
             {current.question}
           </h2>
         </div>
@@ -254,15 +254,15 @@ export function GapminderQuizComponent({
               return (
                 <div
                   key={opt.label}
-                  className={`p-5 sm:p-6 rounded-2xl border-2 transition-all duration-300 flex items-center justify-between gap-4 ${cardStyle}`}
+                  className={`p-6 rounded-2xl border-2 transition-all duration-300 flex items-center justify-between gap-4 ${cardStyle}`}
                 >
                   <div className="flex items-center gap-5">
                     <span
-                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 flex items-center justify-center font-black text-2xl sm:text-3xl shrink-0 ${badgeStyle}`}
+                      className={`w-14 h-14 rounded-xl border-2 flex items-center justify-center font-black text-3xl shrink-0 ${badgeStyle}`}
                     >
                       {opt.label}
                     </span>
-                    <span className="text-2xl sm:text-4xl font-bold">
+                    <span className=" text-4xl font-bold">
                       {opt.text}
                     </span>
                   </div>
@@ -270,11 +270,11 @@ export function GapminderQuizComponent({
                   {revealed && (
                     <div className="shrink-0 flex items-center gap-2">
                       {opt.isCorrect ? (
-                        <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-emerald-600" />
+                        <CheckCircle2 className=" w-12 h-12 text-emerald-600" />
                       ) : opt.isCommonWrong ? (
-                        <PoopIcon className="w-10 h-10 sm:w-12 sm:h-12 text-red-600" />
+                        <PoopIcon className=" w-12 h-12 text-red-600" />
                       ) : (
-                        <XCircle className="w-9 h-9 sm:w-10 sm:h-10 text-zinc-300" />
+                        <XCircle className="w-10 h-10 text-zinc-300" />
                       )}
                     </div>
                   )}
@@ -283,7 +283,7 @@ export function GapminderQuizComponent({
             })}
           </div>
 
-          <div className="w-full max-w-5xl pt-5 text-xl sm:text-2xl font-semibold">
+          <div className="w-full max-w-5xl pt-5 text-2xl font-semibold">
             <span
               className={
                 revealed ? 'opacity-0 select-none pointer-events-none' : 'text-zinc-400'
@@ -294,7 +294,7 @@ export function GapminderQuizComponent({
           </div>
         </div>
 
-        <footer className="w-full max-w-5xl flex items-center justify-between text-xs sm:text-sm text-zinc-400 border-t border-zinc-100 pt-3">
+        <footer className="w-full max-w-5xl flex items-center justify-between text-sm text-zinc-400 border-t border-zinc-100 pt-3">
           <span>
             Fragen & Daten:{' '}
             <a

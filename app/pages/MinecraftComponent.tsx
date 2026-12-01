@@ -131,9 +131,9 @@ export default function MinecraftComponent() {
 
                 <div className=" justify-items-center text-center bg-white border-2  border-zinc-200 rounded-3xl p-8 space-y-6 max-w-6xl">
                     
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-zinc-100 pb-6">
+                    <div className="flex  flex-row items-center justify-between gap-4 border-b-2 border-zinc-100 pb-6">
                         <span className="text-3xl font-bold text-zinc-600">Server Adresse:</span>
-                        <span className="text-3xl sm:text-6xl text-black tracking-tight">
+                        <span className=" text-6xl text-black tracking-tight">
                             minecraft.fsie-kiel.de{status.port && status.port !== 25565 ? `:${status.port}` : ''}
                         </span>
                     </div>
