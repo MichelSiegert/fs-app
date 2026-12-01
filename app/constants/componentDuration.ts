@@ -11,6 +11,6 @@ export const COMPONENT_DURATIONS: Record<string, number> = {
   questions: 45 * 1000,
   helfen: 30 * 1000,
   wa: 20 * 1000,
-  CEC: 20  * 1000,
-  Event: 20 * 1000
+  cec: 20  * 1000,
+  event: 20 * 1000
 };

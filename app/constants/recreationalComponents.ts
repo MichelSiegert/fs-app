@@ -11,5 +11,5 @@ export const RECREATIONAL_ITEMS = [
   { id: 'rot', name: 'Brainrot', component: BrainrotComponent },
   { id: 'modtierlist', name: 'rankings', component: RankingComponent},
   { id: 'questions', name: 'questionaire', component: GapminderQuizComponent,},
-  { id: 'Event', name: 'Events ', component: EventComponent },
+  { id: 'event', name: 'Events ', component: EventComponent },
 ];

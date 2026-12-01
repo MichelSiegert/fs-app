@@ -9,7 +9,7 @@ export function ChristmasEventComponent() {
         <div className="relative w-full overflow-hidden bg-[#892779]">
             <section className="flex flex-col items-center justify-evenly gap-6 p-10">
                 <h2 className="font-black tracking-tight text-white text-5xl">
-                    Anstehende Weihnachtsfeier der CAU:
+                    Weihnachtsfeier der TF(CAU):
                 </h2>
 
                 <a

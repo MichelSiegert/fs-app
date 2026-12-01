@@ -39,9 +39,11 @@ export async function GET() {
       return true;
     });
 
+    const topFiveEvents = nextUniqueEvents.slice(0, 5);
+
     return NextResponse.json({
       ...data,
-      entries: nextUniqueEvents,
+      entries: topFiveEvents,
     });
   } catch (err) {
     console.error("Failed to fetch events feed:", err);
