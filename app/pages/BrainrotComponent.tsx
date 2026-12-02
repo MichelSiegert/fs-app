@@ -5,15 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 const VIDEOS = ['surfer.mp4', 'parkour.mp4', 'duel.mp4'];
 const END_BUFFER_SECONDS = 30;
 
-const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
-
 export default function BrainrotComponent() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
+  const [src, setSrc] = useState<string>(VIDEOS[0]);
 
   useEffect(() => {
+    const randomVideo = VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSrc(pickRandom(VIDEOS));
+    setSrc(randomVideo);
   }, []);
 
   const seekToRandomStart = () => {
@@ -25,18 +24,9 @@ export default function BrainrotComponent() {
     video.play().catch(() => {});
   };
 
-  const handleEnded = () => {
-    const next = pickRandom(VIDEOS);
-    if (next === src) {
-      seekToRandomStart();
-    } else {
-      setSrc(next); 
-    }
-  };
-
   return (
-    <div className="relative flex items-center justify-center w-screen h-screen bg-black overflow-hidden group select-none">
-      {src && (
+    <section className="relative flex items-center justify-center w-screen h-screen bg-black overflow-hidden group select-none">
+      
         <video
           ref={videoRef}
           src={src}
@@ -44,10 +34,9 @@ export default function BrainrotComponent() {
           muted
           playsInline
           onLoadedMetadata={seekToRandomStart}
-          onEnded={handleEnded}
           className="w-full h-full cursor-pointer object-contain"
         />
-      )}
-    </div>
+      
+    </section>
   );
 }
