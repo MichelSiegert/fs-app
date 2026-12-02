@@ -1,12 +1,11 @@
 'use client';
 
 import React from 'react';
-import CoffeeComponent from './CoffeeComponent';
-import { MensaComponent } from './MensaComponent';
-import { BusComponent } from './BusComponent';
-import { ROLLED_POOLS, RolledPool } from '../constants/rolledPools';
-import RankingComponent from './Tierlist/RankingComponent';
-import MinecraftComponent from './MinecraftComponent';
+import CoffeeComponent from './pages/CoffeeComponent';
+import { MensaComponent } from './pages/MensaComponent';
+import { BusComponent } from './pages/BusComponent';
+import { RolledPool } from './types/RolledPool';
+import { ROLLED_POOLS } from './constants/rolledPools';
 
 export interface DashboardComponentConfig {
     id: string;
@@ -60,7 +59,6 @@ const isMensaVisible = (now: Date) => {
 const busSchedule = (now: Date) => true;
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
-     { id: 'minecraft', name: 'Minecraft', component: MinecraftComponent },
     {
         id: 'uni',
         name: 'Uni',

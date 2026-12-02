@@ -1,8 +1,9 @@
-import { DailyChessPuzzleComponent } from "../components/ChessComponent";
-import { GapminderQuizComponent } from "../components/GapMinderQuizComponent";
-import MinecraftComponent from "../components/MinecraftComponent";
-import BrainrotComponent from "../components/BrainRotComponent/BrainrotComponent";
-import RankingComponent from "../components/Tierlist/RankingComponent";
+import { DailyChessPuzzleComponent } from "../pages/ChessComponent";
+import { GapminderQuizComponent } from "../pages/GapMinderQuizComponent";
+import MinecraftComponent from "../pages/MinecraftComponent";
+import BrainrotComponent from "../pages/BrainrotComponent";
+import RankingComponent from "../pages/RankingComponent";
+import { EventComponent } from "../pages/EventComponent";
 
 export const RECREATIONAL_ITEMS = [
   { id: 'chess', name: 'Chess Puzzle', component: DailyChessPuzzleComponent },
@@ -10,4 +11,5 @@ export const RECREATIONAL_ITEMS = [
   { id: 'rot', name: 'Brainrot', component: BrainrotComponent },
   { id: 'modtierlist', name: 'rankings', component: RankingComponent},
   { id: 'questions', name: 'questionaire', component: GapminderQuizComponent,},
+  { id: 'event', name: 'Events ', component: EventComponent },
 ];

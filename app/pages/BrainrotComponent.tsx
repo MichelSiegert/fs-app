@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const VIDEOS = ['surfer.mp4', 'parkour.mp4'];
+const VIDEOS = ['surfer.mp4', 'parkour.mp4', 'duel.mp4'];
 const END_BUFFER_SECONDS = 30;
 
 const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
