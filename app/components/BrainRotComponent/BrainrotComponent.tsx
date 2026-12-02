@@ -11,6 +11,7 @@ export default function BrainrotComponent() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
 
+  
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSrc(pickRandom(VIDEOS));
