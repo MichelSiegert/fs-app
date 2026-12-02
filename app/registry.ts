@@ -7,6 +7,7 @@ import { BusComponent } from './pages/BusComponent';
 import { RolledPool } from './types/RolledPool';
 import { ROLLED_POOLS } from './constants/rolledPools';
 import { HelfendenComponent } from './pages/HelfendenComponent';
+import { GapminderQuizComponent } from './pages/GapMinderQuizComponent';
 
 export interface DashboardComponentConfig {
     id: string;
@@ -60,7 +61,7 @@ const isMensaVisible = (now: Date) => {
 const busSchedule = (now: Date) => true;
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
-    { id: 'helfen', name: 'helfen', component: HelfendenComponent },
+     { id: 'questions', name: 'questionaire', component: GapminderQuizComponent,},
     {
         id: 'uni',
         name: 'Uni',

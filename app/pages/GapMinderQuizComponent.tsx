@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, type CSSProperties, type ReactNode } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 
 interface QuizOption {
@@ -19,7 +19,7 @@ export interface GapminderQuestion {
   explanation?: string;
 }
 
-const WAIT_SECONDS = 40  ;
+const WAIT_SECONDS = 40;
 const REVEAL_DURATION_SECONDS = 10;
 
 function parseCSV(csvText: string): Record<string, string>[] {
@@ -133,6 +133,52 @@ function PoopIcon({ className = 'w-10 h-10' }: { className?: string }) {
   );
 }
 
+/* ---------- "Wer wird Millionär"-Look ---------- */
+
+const GOLD_BORDER = 'bg-gradient-to-b from-[#fff2b3] via-[#d9a514] to-[#8a5a00]';
+const BLUE_FILL = 'bg-gradient-to-b from-[#2a3bc4] via-[#0c1566] to-[#2a3bc4]';
+const GREEN_FILL = 'bg-gradient-to-b from-[#3ee08a] via-[#0e8a45] to-[#3ee08a]';
+const RED_FILL = 'bg-gradient-to-b from-[#ff6b5e] via-[#a3140a] to-[#ff6b5e]';
+const DIM_FILL = 'bg-gradient-to-b from-[#1a2250] via-[#0a0f33] to-[#1a2250]';
+
+const hexClip = (n: number): CSSProperties => ({
+  clipPath: `polygon(${n}px 0, calc(100% - ${n}px) 0, 100% 50%, calc(100% - ${n}px) 100%, ${n}px 100%, 0 50%)`,
+});
+
+/** Sechseck mit Goldrand und der durchgehenden Mittellinie hinter dem Feld. */
+function Hex({
+  children,
+  fill = BLUE_FILL,
+  border = GOLD_BORDER,
+  notch = 32,
+  className = '',
+  innerClassName = '',
+}: {
+  children: ReactNode;
+  fill?: string;
+  border?: string;
+  notch?: number;
+  className?: string;
+  innerClassName?: string;
+}) {
+  return (
+    <div className={`relative w-full ${className}`}>
+      {/* Die waagerechte Linie links und rechts vom Sechseck */}
+      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-gradient-to-r from-[#8a5a00] via-[#fff2b3] to-[#8a5a00]" />
+      <div
+        className={`relative p-[3px] transition-all duration-500 ${border}`}
+        style={hexClip(notch)}
+      >
+        <div
+          className={`transition-all duration-500 ${fill} ${innerClassName}`}
+          style={hexClip(notch - 2)}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function GapminderQuizComponent({
   csvUrl = '/data/ddf--entities--question.csv',
@@ -204,9 +250,12 @@ export function GapminderQuizComponent({
     return () => clearTimeout(nextTimer);
   }, [revealed, autoAdvance, questions, current?.id, pickRandomQuestion]);
 
+  const stage =
+    'w-full h-full flex items-center justify-center p-8 bg-[radial-gradient(ellipse_at_center,#1d2a9a_0%,#0a1050_55%,#02041a_100%)]';
+
   if (error) {
     return (
-      <div className="w-full h-full flex items-center justify-center p-8 text-red-600 text-2xl font-bold">
+      <div className={`${stage} text-red-400 text-2xl font-bold`}>
         Fehler beim Laden der Quiz-Daten: {error}
       </div>
     );
@@ -214,94 +263,125 @@ export function GapminderQuizComponent({
 
   if (!current) {
     return (
-      <div className="w-full h-full flex items-center justify-center p-8 text-zinc-500 text-2xl font-semibold">
+      <div className={`${stage} text-amber-300 text-2xl font-semibold animate-pulse`}>
         Lade Gapminder-Frage...
       </div>
     );
   }
 
+  const urgent = !revealed && secondsLeft <= 10;
+
   return (
     <div className="w-full h-full mx-auto flex flex-col justify-center">
-      <div className="relative w-full h-full rounded-2xl border border-zinc-200 bg-white shadow-md flex flex-col justify-between items-center text-center gap-6 p-10 overflow-hidden">
-        <div className="w-full max-w-5xl pt-2">
-          <h2 className="text-5xl font-black text-zinc-900 tracking-tight leading-tight">
-            {current.question}
-          </h2>
+      <div className="relative w-full h-full rounded-2xl border-2 border-amber-400/70 bg-[radial-gradient(ellipse_at_50%_30%,#2433b8_0%,#0a1050_50%,#02041a_100%)] shadow-[0_0_40px_rgba(30,60,255,0.45)] flex flex-col justify-between items-center text-center gap-6 p-6 sm:p-10 overflow-hidden">
+        {/* Scheinwerfer-Glanz */}
+        <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[120%] -translate-x-1/2 rounded-full bg-sky-400/10 blur-3xl" />
+
+        {/* Frage */}
+        <div className="relative w-full max-w-6xl pt-2">
+          <Hex notch={56} innerClassName="px-16 sm:px-24 py-6 sm:py-8">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+              {current.question}
+            </h2>
+          </Hex>
         </div>
 
+        {/* Antworten */}
         <div className="relative w-full flex flex-col items-center">
-          <div className="w-full max-w-5xl grid grid-cols-1 gap-4 text-left">
+          <div className="w-full max-w-6xl grid grid-cols-1 gap-4 text-left">
             {current.options.map((opt) => {
-              let cardStyle = 'bg-zinc-50 border-zinc-200 text-zinc-800';
-              let badgeStyle = 'bg-white border-zinc-300 text-zinc-700';
+              let fill = BLUE_FILL;
+              let border = GOLD_BORDER;
+              let letter = 'text-amber-400';
+              let text = 'text-white';
+              let extra = '';
 
               if (revealed) {
                 if (opt.isCorrect) {
-                  cardStyle =
-                    'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500/30 scale-[1.01]';
-                  badgeStyle = 'bg-emerald-600 border-emerald-600 text-white';
+                  fill = GREEN_FILL;
+                  border = 'bg-gradient-to-b from-white via-emerald-200 to-emerald-500';
+                  letter = 'text-white';
+                  text = 'text-white';
+                  extra = 'scale-[1.02] drop-shadow-[0_0_18px_rgba(52,211,153,0.8)]';
                 } else if (opt.isCommonWrong) {
-                  cardStyle =
-                    'bg-red-50 border-red-500 text-red-950 ring-2 ring-red-500/30';
-                  badgeStyle = 'bg-red-600 border-red-600 text-white';
+                  fill = RED_FILL;
+                  border = 'bg-gradient-to-b from-white via-red-200 to-red-500';
+                  letter = 'text-white';
+                  text = 'text-white';
+                  extra = 'drop-shadow-[0_0_14px_rgba(248,113,113,0.6)]';
                 } else {
-                  cardStyle =
-                    'bg-zinc-50/60 border-zinc-200/70 text-zinc-400 opacity-65';
-                  badgeStyle = 'bg-zinc-100 border-zinc-200 text-zinc-400';
+                  fill = DIM_FILL;
+                  border = 'bg-gradient-to-b from-zinc-500 via-zinc-700 to-zinc-800';
+                  letter = 'text-zinc-500';
+                  text = 'text-zinc-500';
+                  extra = 'opacity-60';
                 }
               }
 
               return (
-                <div
-                  key={opt.label}
-                  className={`p-6 rounded-2xl border-2 transition-all duration-300 flex items-center justify-between gap-4 ${cardStyle}`}
-                >
-                  <div className="flex items-center gap-5">
-                    <span
-                      className={`w-14 h-14 rounded-xl border-2 flex items-center justify-center font-black text-3xl shrink-0 ${badgeStyle}`}
-                    >
-                      {opt.label}
-                    </span>
-                    <span className=" text-4xl font-bold">
-                      {opt.text}
-                    </span>
-                  </div>
+                <div key={opt.label} className={`transition-all duration-500 ${extra}`}>
+                  <Hex fill={fill} border={border} notch={40} innerClassName="px-14 sm:px-20 py-4 sm:py-5">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4 sm:gap-6">
+                        <span className={`text-3xl sm:text-4xl font-black shrink-0 ${letter}`}>
+                          {opt.label}:
+                        </span>
+                        <span className={`text-2xl sm:text-4xl font-semibold ${text}`}>
+                          {opt.text}
+                        </span>
+                      </div>
 
-                  {revealed && (
-                    <div className="shrink-0 flex items-center gap-2">
-                      {opt.isCorrect ? (
-                        <CheckCircle2 className=" w-12 h-12 text-emerald-600" />
-                      ) : opt.isCommonWrong ? (
-                        <PoopIcon className=" w-12 h-12 text-red-600" />
-                      ) : (
-                        <XCircle className="w-10 h-10 text-zinc-300" />
+                      {revealed && (
+                        <div className="shrink-0 flex items-center gap-2">
+                          {opt.isCorrect ? (
+                            <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
+                          ) : opt.isCommonWrong ? (
+                            <PoopIcon className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
+                          ) : (
+                            <XCircle className="w-9 h-9 sm:w-10 sm:h-10 text-zinc-600" />
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
+                  </Hex>
                 </div>
               );
             })}
           </div>
 
-          <div className="w-full max-w-5xl pt-5 text-2xl font-semibold">
-            <span
+          {/* Countdown */}
+          <div className="w-full max-w-6xl pt-6 flex items-center justify-center gap-5">
+            <div
               className={
-                revealed ? 'opacity-0 select-none pointer-events-none' : 'text-zinc-400'
+                revealed
+                  ? 'opacity-0 select-none pointer-events-none flex items-center gap-5'
+                  : 'flex items-center gap-5'
               }
             >
-              Auflösung in {secondsLeft}...
-            </span>
+              <div
+                className={`flex h-20 w-20 items-center justify-center rounded-full border-4 text-4xl font-black tabular-nums shadow-[0_0_24px_rgba(251,191,36,0.4)] transition-colors ${
+                  urgent
+                    ? 'animate-pulse border-red-400 bg-red-900/70 text-red-200 shadow-[0_0_28px_rgba(248,113,113,0.7)]'
+                    : 'border-amber-400 bg-[#0c1566] text-amber-300'
+                }`}
+              >
+                {secondsLeft}
+              </div>
+              <span className="text-xl sm:text-2xl font-semibold uppercase tracking-widest text-amber-200/80">
+                Auflösung in {secondsLeft}...
+              </span>
+            </div>
           </div>
         </div>
 
-        <footer className="w-full max-w-5xl flex items-center justify-between text-sm text-zinc-400 border-t border-zinc-100 pt-3">
+        <footer className="relative w-full max-w-6xl flex items-center justify-between text-xs sm:text-sm text-blue-200/70 border-t border-amber-400/30 pt-3">
           <span>
             Fragen & Daten:{' '}
             <a
               href="https://www.gapminder.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-zinc-500 hover:text-zinc-800 underline underline-offset-2"
+              className="font-semibold text-amber-300 hover:text-amber-100 underline underline-offset-2"
             >
               Gapminder.org
             </a>{' '}
