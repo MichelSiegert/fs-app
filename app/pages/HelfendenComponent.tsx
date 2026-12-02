@@ -15,10 +15,10 @@ export function HelfendenComponent() {
                     <div className="inline-block rounded-full bg-linear-to-r from-pink-500 via-fuchsia-500 to-rose-500 p-0.5 shadow-[0_0_30px_rgba(236,72,153,0.8)]">
                         <div className="rounded-full bg-fuchsia-950/90 px-6 py-1.5 backdrop-blur-md">
                             <span className="inline-flex items-center gap-3 bg-linear-to-r from-pink-200 via-white to-pink-200 bg-clip-text text-transparent font-extrabold select-none">
-                            <span className="text-2xl">★</span>
-                            <span className="text-4xl">★</span>
-                            <span className="text-6xl">★</span>
-                            <span className="text-4xl">★</span>
+                            <span className="text-1xl">★</span>
+                            <span className="text-5xl">★</span>
+                            <span className="text-7xl">★</span>
+                            <span className="text-3xl">★</span>
                             <span className="text-2xl">★</span>
                             </span>
                         </div>
