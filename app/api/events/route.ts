@@ -25,6 +25,7 @@ export async function GET() {
       .filter((entry) => {
         if (entry.cancelled) return false;
         const endOrStart = entry.end ? new Date(entry.end) : new Date(entry.start);
+        console.log(endOrStart, entry);
         return endOrStart >= now;
       })
       .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
@@ -39,7 +40,7 @@ export async function GET() {
       return true;
     });
 
-    const topFiveEvents = nextUniqueEvents.slice(0, 5);
+    const topFiveEvents = nextUniqueEvents.slice(0, 3);
 
     return NextResponse.json({
       ...data,
