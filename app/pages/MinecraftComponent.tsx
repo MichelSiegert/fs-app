@@ -181,13 +181,6 @@ export default function MinecraftComponent() {
                                     </span>
                                     <div>
                                         <table className="border-black border-2 w-full">
-                                            <thead>
-                                                <tr className="bg-[#3B3B3B] text-white text-6xl">
-                                                    <th className="p-2 text-left"></th>
-                                                    <th className="p-2 text-left">Name</th>
-                                                    <th className="p-2 text-left">Tode</th>
-                                                </tr>
-                                            </thead>
                                             <tbody>
                                                 {playerList.map((playerName) =>
                                                     getPlayerRowEntry(
