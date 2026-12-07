@@ -18,7 +18,7 @@ function createSeededRng(seed: number): () => number {
 }
 
 // ============================================================================
-// 2. FULL-COVERAGE SPARKLE NODES (PURE CSS COMPOSITING, NO CANVAS)
+// 2. PERIMETER-ONLY SPARKLE NODES (PURE CSS COMPOSITING, NO CANVAS)
 // ============================================================================
 interface SparkleNode {
     id: string;
@@ -42,11 +42,15 @@ const SPARKLE_PALETTE = [
     '#fef08a',
 ] as const;
 
+function isInCenterExclusionZone(x: number, y: number): boolean {
+    return x > 18 && x < 82 && y > 16 && y < 84;
+}
+
 function generateSparkles(count: number, seed = 42069): SparkleNode[] {
     const rng = createSeededRng(seed);
     const nodes: SparkleNode[] = [];
-    const minDistance = 3.8;
-    const maxAttempts = 20;
+    const minDistance = 5.5;
+    const maxAttempts = 60;
 
     const variants: SparkleNode['variant'][] = [
         'four-point',
@@ -56,27 +60,38 @@ function generateSparkles(count: number, seed = 42069): SparkleNode[] {
     ];
 
     for (let i = 0; i < count; i++) {
-        let bestX = rng() * 98 + 1;
-        let bestY = rng() * 98 + 1;
+        let bestX = 5;
+        let bestY = 5;
+        let placed = false;
 
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
-            const candX = rng() * 98 + 1;
-            const candY = rng() * 98 + 1;
+            const candX = rng() * 96 + 2;
+            const candY = rng() * 96 + 2;
+
+            if (isInCenterExclusionZone(candX, candY)) {
+                continue;
+            }
+
             const tooClose = nodes.some(
                 (n) => Math.hypot(n.xPercent - candX, n.yPercent - candY) < minDistance
             );
             if (!tooClose) {
                 bestX = candX;
                 bestY = candY;
+                placed = true;
                 break;
             }
+        }
+
+        if (!placed) {
+            continue;
         }
 
         nodes.push({
             id: `sparkle-${i}`,
             xPercent: Number(bestX.toFixed(2)),
             yPercent: Number(bestY.toFixed(2)),
-            sizePx: Math.round(rng() * 14 + 9),
+            sizePx: Math.round(rng() * 26 + 20),
             durationSec: Number((rng() * 3.6 + 2.0).toFixed(2)),
             delaySec: Number((rng() * -6).toFixed(2)),
             variant: variants[Math.floor(rng() * variants.length)],
@@ -141,18 +156,18 @@ function SparkleShape({
 // 3. MAIN TV SIGNAGE COMPONENT (PURE CSS SPARKLES, ZERO CANVAS)
 // ============================================================================
 export function HelfendenComponent() {
-    const sparkles = useMemo(() => generateSparkles(48, 42069), []);
+    const sparkles = useMemo(() => generateSparkles(28, 42069), []);
 
     return (
         <div className="relative w-full h-full mx-auto flex flex-col justify-center overflow-hidden bg-linear-to-br from-fuchsia-950 via-pink-900 to-rose-950 p-6 sm:p-10 selection:bg-pink-500 selection:text-white">
             <style>{`
                 @keyframes tvSparkleTwinkle {
                     0%, 100% {
-                        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
-                        opacity: 0.25;
+                        transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+                        opacity: 0.3;
                     }
                     50% {
-                        transform: translate(-50%, -50%) scale(1.15) rotate(35deg);
+                        transform: translate(-50%, -50%) scale(1.25) rotate(35deg);
                         opacity: 0.95;
                     }
                 }
@@ -181,7 +196,7 @@ export function HelfendenComponent() {
                     ))}
             </div>
 
-            {/* Above-Card Sparkles (Across Full Screen & Card) */}
+            {/* Above-Card Sparkles (Perimeter Only) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
                 {sparkles
                     .filter((s) => s.aboveCard)
