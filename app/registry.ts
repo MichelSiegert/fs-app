@@ -61,7 +61,6 @@ const isMensaVisible = (now: Date) => {
 const busSchedule = (now: Date) => true;
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
-     { id: 'questions', name: 'questionaire', component: GapminderQuizComponent,},
     {
         id: 'uni',
         name: 'Uni',

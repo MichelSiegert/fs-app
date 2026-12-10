@@ -133,10 +133,9 @@ function PoopIcon({ className = 'w-10 h-10' }: { className?: string }) {
   );
 }
 
-/* ---------- "Wer wird Millionär"-Look ---------- */
 
 const GOLD_BORDER = 'bg-gradient-to-b from-[#fff2b3] via-[#d9a514] to-[#8a5a00]';
-const BLUE_FILL = 'bg-gradient-to-b from-[#2a3bc4] via-[#0c1566] to-[#2a3bc4]';
+const BLUE_FILL = 'bg-gradient-to-b from-[#2a3bc4] via-[#0c1566] to-[#2a3bc4] ';
 const GREEN_FILL = 'bg-gradient-to-b from-[#3ee08a] via-[#0e8a45] to-[#3ee08a]';
 const RED_FILL = 'bg-gradient-to-b from-[#ff6b5e] via-[#a3140a] to-[#ff6b5e]';
 const DIM_FILL = 'bg-gradient-to-b from-[#1a2250] via-[#0a0f33] to-[#1a2250]';
@@ -162,9 +161,9 @@ function Hex({
   innerClassName?: string;
 }) {
   return (
-    <div className={`relative w-full ${className}`}>
+    <div className={`relative w-full ${className} opacity-90` }>
       {/* Die waagerechte Linie links und rechts vom Sechseck */}
-      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-gradient-to-r from-[#8a5a00] via-[#fff2b3] to-[#8a5a00]" />
+      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2  bg-gradient-to-r from-[#8a5a00] via-[#fff2b3] to-[#8a5a00]" />
       <div
         className={`relative p-[3px] transition-all duration-500 ${border}`}
         style={hexClip(notch)}
@@ -250,8 +249,7 @@ export function GapminderQuizComponent({
     return () => clearTimeout(nextTimer);
   }, [revealed, autoAdvance, questions, current?.id, pickRandomQuestion]);
 
-  const stage =
-    'w-full h-full flex items-center justify-center p-8 bg-[radial-gradient(ellipse_at_center,#1d2a9a_0%,#0a1050_55%,#02041a_100%)]';
+  const stage ="relative w-full h-full rounded-2xl border-2 border-amber-400/70 bg-radial-gradient(ellipse_at_50%_30%,#2433b8_0%,#0a1050_50%,#02041a_100%)] bg-cover bg-center shadow-[0_0_40px_rgba(30,60,255,0.45)] flex flex-col justify-between items-center text-center gap-6 p-6 sm:p-10 overflow-hidden"
 
   if (error) {
     return (
@@ -263,7 +261,7 @@ export function GapminderQuizComponent({
 
   if (!current) {
     return (
-      <div className={`${stage} text-amber-300 text-2xl font-semibold animate-pulse`}>
+<div className="${stage}">
         Lade Gapminder-Frage...
       </div>
     );
@@ -272,11 +270,10 @@ export function GapminderQuizComponent({
   const urgent = !revealed && secondsLeft <= 10;
 
   return (
-    <div className="w-full h-full mx-auto flex flex-col justify-center">
-      <div className="relative w-full h-full rounded-2xl border-2 border-amber-400/70 bg-[radial-gradient(ellipse_at_50%_30%,#2433b8_0%,#0a1050_50%,#02041a_100%)] shadow-[0_0_40px_rgba(30,60,255,0.45)] flex flex-col justify-between items-center text-center gap-6 p-6 sm:p-10 overflow-hidden">
+    <div className="w-full h-full mx-auto flex flex-col justify-center ">
+      <div className="relative w-full h-full rounded-2xl border-2 border-amber-400/70 bg-[radial-gradient(ellipse_at_50%_30%,#2433b8_0%,#0a1050_50%,#02041a_100%)] shadow-[0_0_40px_rgba(30,60,255,0.45)] flex flex-col justify-around items-center text-center gap-6 p-6 sm:p-10 overflow-hidden ">
         {/* Scheinwerfer-Glanz */}
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[120%] -translate-x-1/2 rounded-full bg-sky-400/10 blur-3xl" />
-
+        <div className="pointer-events-none absolute -top-40 left-1/2 w-full -translate-x-1/2 rounded-full bg-sky-400/10 bg-[url(/MoneyPic.png)] bg-[length:60%] bg-center bg-no-repeat h-full" />
         {/* Frage */}
         <div className="relative w-full max-w-6xl pt-2">
           <Hex notch={56} innerClassName="px-16 sm:px-24 py-6 sm:py-8">
@@ -319,9 +316,9 @@ export function GapminderQuizComponent({
               }
 
               return (
-                <div key={opt.label} className={`transition-all duration-500 ${extra}`}>
+                <div key={opt.label} className={`transition-all duration-500 ${extra}` }>
                   <Hex fill={fill} border={border} notch={40} innerClassName="px-14 sm:px-20 py-4 sm:py-5">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center justify-around gap-4">
                       <div className="flex items-center gap-4 sm:gap-6">
                         <span className={`text-3xl sm:text-4xl font-black shrink-0 ${letter}`}>
                           {opt.label}:
@@ -350,7 +347,7 @@ export function GapminderQuizComponent({
           </div>
 
           {/* Countdown */}
-          <div className="w-full max-w-6xl pt-6 flex items-center justify-center gap-5">
+          <div className="w-full max-w-6xl pt-6 flex items-center justify-center gap-5 ">
             <div
               className={
                 revealed
@@ -389,6 +386,7 @@ export function GapminderQuizComponent({
           </span>
         </footer>
       </div>
+       
     </div>
   );
 }
