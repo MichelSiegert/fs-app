@@ -1,66 +1,13 @@
 'use client';
 
-import React from 'react';
 import CoffeeComponent from './pages/CoffeeComponent';
 import { MensaComponent } from './pages/MensaComponent';
 import { BusComponent } from './pages/BusComponent';
-import { RolledPool } from './types/RolledPool';
 import { ROLLED_POOLS } from './pools/rolledPools';
+import { DashboardComponentConfig } from './types/DashboardComponenttConfig';
 
-
-export interface DashboardComponentConfig {
-    id: string;
-    name: string;
-    component?: React.ComponentType;
-    pool?: RolledPool;
-    priorityReason?: (now: Date) => boolean;
-    isVisible?: (now: Date) => boolean;
-}
-
-let currentCoffeeCups: number | null = null;
-
-const fetchCoffeeStatus = async () => {
-    try {
-        const res = await fetch('https://api.fsie-kiel.de/coffee');
-        const data = await res.json();
-        currentCoffeeCups = typeof data.cups === 'number' ? data.cups : data; 
-    } catch (err) {
-        console.error('Failed to fetch coffee status in registry', err);
-    }
-};
-
-if (typeof window !== 'undefined') {
-    fetchCoffeeStatus();
-    setInterval(fetchCoffeeStatus, 60000); 
-}
-
-export const updateCoffeeCups = (cups: number) => {
-    currentCoffeeCups = cups;
-};
-
-const isNoCoffee = () => {
-    return currentCoffeeCups === 0;
-};
-
-const isCoffeeVisible = (now: Date) => {
-    const mins = now.getHours() * 60 + now.getMinutes();
-    return mins < 14 * 60 + 30  || (currentCoffeeCups ?? 0) >  0;
-};
-
-const isMensaHours = (now: Date) => {
-    const mins = now.getHours() * 60 + now.getMinutes();
-    return mins >= 10 * 60 && mins < 12 * 60 + 45;
-};
-
-const isMensaVisible = (now: Date) => {
-    const mins = now.getHours() * 60 + now.getMinutes();
-    return mins < 14 * 60 + 20 && ![0,6].includes(now.getDay(   ));
-};
-
-const busSchedule = (now: Date) => true;
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
-    
     {
         id: 'uni',
         name: 'Uni',
@@ -92,3 +39,47 @@ export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
         priorityReason: busSchedule,
     }
 ];
+
+
+let currentCoffeeCups: number | null = null;
+
+async function  fetchCoffeeStatus() {
+    try {
+        const res = await fetch('https://api.fsie-kiel.de/coffee');
+        const data = await res.json();
+        currentCoffeeCups = typeof data.cups === 'number' ? data.cups : data; 
+    } catch (err) {
+        console.error('Failed to fetch coffee status in registry', err);
+    }
+};
+
+if (typeof window !== 'undefined') {
+    fetchCoffeeStatus();
+    setInterval(fetchCoffeeStatus, 60000); 
+}
+
+export function updateCoffeeCups(cups: number){
+    currentCoffeeCups = cups;
+};
+
+function isNoCoffee() {
+    return currentCoffeeCups === 0;
+};
+
+function isCoffeeVisible(now: Date){
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return mins < 14 * 60 + 30  || (currentCoffeeCups ?? 0) >  0;
+};
+
+function isMensaHours(now: Date) {
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return mins >= 10 * 60 && mins < 12 * 60 + 45;
+};
+
+function isMensaVisible(now: Date){
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return mins < 14 * 60 + 20 && ![0,6].includes(now.getDay());
+};
+
+function busSchedule(now: Date) {return true;}
+
