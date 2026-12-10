@@ -1,11 +1,13 @@
 export interface MinecraftData {
     online: boolean;
     ip: string;
-    port?: number;
+    port: number;
     version: string;
     players?: {
         online: number;
         max: number;
-        playerList : string[];
+        playerList: string[];
     };
+    deathsUpdatedAt?: string | null;
+    deathsByPlayer?: Record<string, number>;
 }

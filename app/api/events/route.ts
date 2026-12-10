@@ -39,7 +39,7 @@ export async function GET() {
       return true;
     });
 
-    const topFiveEvents = nextUniqueEvents.slice(0, 5);
+    const topFiveEvents = nextUniqueEvents.slice(0, 3);
 
     return NextResponse.json({
       ...data,

@@ -5,9 +5,8 @@ import CoffeeComponent from './pages/CoffeeComponent';
 import { MensaComponent } from './pages/MensaComponent';
 import { BusComponent } from './pages/BusComponent';
 import { RolledPool } from './types/RolledPool';
-import { ROLLED_POOLS } from './constants/rolledPools';
-import { HelfendenComponent } from './pages/HelfendenComponent';
-import { GapminderQuizComponent } from './pages/GapMinderQuizComponent';
+import { ROLLED_POOLS } from './pools/rolledPools';
+
 
 export interface DashboardComponentConfig {
     id: string;
@@ -61,6 +60,7 @@ const isMensaVisible = (now: Date) => {
 const busSchedule = (now: Date) => true;
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
+    
     {
         id: 'uni',
         name: 'Uni',

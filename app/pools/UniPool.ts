@@ -8,6 +8,4 @@ export const UNI_ITEMS = [
   { id: 'klausuren', name: 'Altklausuren', component: AltklausurenComponent },
   { id: 'helfen', name: 'helfen', component: HelfendenComponent },
   { id: 'wa', name: 'WhatsApp', component: WAComponent },
-  { id:'cec', name:"CEC", component: ChristmasEventComponent } 
-
 ];

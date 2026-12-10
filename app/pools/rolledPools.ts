@@ -1,5 +1,5 @@
-import { RECREATIONAL_ITEMS } from './recreationalComponents';
-import { UNI_ITEMS } from './UniComponents';
+import { RECREATIONAL_ITEMS } from './recreationalPool';
+import { UNI_ITEMS } from './UniPool';
 import { RolledItem } from '../types/RolledItem';
 import { RolledPool } from '../types/RolledPool';
 

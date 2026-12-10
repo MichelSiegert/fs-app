@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen max-h-screen overflow-y-hidden bg-zinc-50 text-zinc-900 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-zinc-200 overflow-hidden">
-      { PriorityComp && <section className="w-full md:w-1/2 max-h-full overflow-y-hidden p-6 flex flex-col items-center">
+      { PriorityComp && <section className="w-full md:w-1/2 max-h-full overflow-y-hidden flex flex-col items-center">
         <AnimatedCard componentKey={priorityItem.id}>
           <PriorityComp />
         </AnimatedCard>
