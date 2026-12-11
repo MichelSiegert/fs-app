@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, type CSSProperties, type ReactNode } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { useDashboardPaused } from '../context/DashboardPauseContext';
 
 interface QuizOption {
   label: string;
@@ -269,6 +270,7 @@ export function GapminderQuizComponent({
   source?: string | null;
 }) {
   const dataUrl = url ?? csvUrl;
+  const paused = useDashboardPaused();
   const [questions, setQuestions] = useState<GapminderQuestion[]>([]);
   const [current, setCurrent] = useState<GapminderQuestion | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(WAIT_SECONDS);
@@ -309,7 +311,7 @@ export function GapminderQuizComponent({
   }, [dataUrl, format, pickRandomQuestion]);
 
   useEffect(() => {
-    if (!current || revealed) return;
+    if (!current || revealed || paused) return;
 
     if (secondsLeft <= 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -322,17 +324,17 @@ export function GapminderQuizComponent({
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [current, secondsLeft, revealed]);
+  }, [current, secondsLeft, revealed, paused]);
 
   useEffect(() => {
-    if (!revealed || !autoAdvance || !REVEAL_DURATION_SECONDS) return;
+    if (!revealed || !autoAdvance || !REVEAL_DURATION_SECONDS || paused) return;
 
     const nextTimer = setTimeout(() => {
       pickRandomQuestion(questions, current?.id);
     }, REVEAL_DURATION_SECONDS * 1000);
 
     return () => clearTimeout(nextTimer);
-  }, [revealed, autoAdvance, questions, current?.id, pickRandomQuestion]);
+  }, [revealed, autoAdvance, paused, questions, current?.id, pickRandomQuestion]);
 
   const stage ="relative w-full h-full rounded-2xl border-2 border-amber-400/70 bg-radial-gradient(ellipse_at_50%_30%,#2433b8_0%,#0a1050_50%,#02041a_100%)] bg-cover bg-center shadow-[0_0_40px_rgba(30,60,255,0.45)] flex flex-col justify-between items-center text-center gap-6 p-6 sm:p-10 overflow-hidden"
 
