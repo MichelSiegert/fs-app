@@ -16,7 +16,7 @@ import json, os, re, subprocess, datetime
 SERVER   = "/home/fsie/minecraft"
 MCRCON   = "/home/fsie/mcrcon/mcrcon"
 PROFS    = f"{SERVER}/fsiue/profs.txt"   # bewusst ausserhalb des Git-Repos
-JSON_OUT = os.path.join(os.environ["SKRIPT_DIR"], "tode.json")
+JSON_OUT = os.path.join(os.environ["SKRIPT_DIR"], "..", "public", "death.json")
 
 STUDIENGAENGE = [  # Team, Kuerzel, Farbe
     ("sg_e",    "E",    "gold"),
