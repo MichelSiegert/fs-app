@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useDashboardPaused } from '../context/DashboardPauseContext';
 
 const VIDEOS = ['surfer.mp4', 'parkour.mp4', 'duel.mp4'];
 const END_BUFFER_SECONDS = 30;
@@ -8,6 +9,16 @@ const END_BUFFER_SECONDS = 30;
 export default function BrainrotComponent() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string>(VIDEOS[0]);
+  const paused = useDashboardPaused();
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    const video = videoRef.current;
+    if (!video) return;
+    if (paused) video.pause();
+    else video.play().catch(() => {});
+  }, [paused]);
 
   
   useEffect(() => {
@@ -22,7 +33,8 @@ export default function BrainrotComponent() {
 
     const maxStart = video.duration - END_BUFFER_SECONDS;
     video.currentTime = maxStart > 0 ? Math.random() * maxStart : 0;
-    video.play().catch(() => {});
+    if (pausedRef.current) video.pause();
+    else video.play().catch(() => {});
   };
 
   return (
@@ -31,7 +43,7 @@ export default function BrainrotComponent() {
         <video
           ref={videoRef}
           src={src}
-          autoPlay
+          autoPlay={!paused}
           muted
           playsInline
           onLoadedMetadata={seekToRandomStart}
