@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, type CSSProperties, type ReactNode } 
 import { CheckCircle2, XCircle } from 'lucide-react';
 
 interface QuizOption {
-  label: 'A' | 'B' | 'C';
+  label: string;
   text: string;
   isCorrect: boolean;
   isCommonWrong: boolean;
@@ -15,9 +15,22 @@ export interface GapminderQuestion {
   shortTitle?: string;
   question: string;
   options: QuizOption[];
-  humanWrongPercentage: number;
+  humanWrongPercentage?: number;
   explanation?: string;
+  moneyAmount?: number;
+  shuffleOptions?: boolean;
 }
+
+interface JsonQuizEntry {
+  moneyAmount?: number;
+  question: string;
+  answer: string;
+  wrongAlternatives: string[];
+}
+
+type QuizFormat = 'csv' | 'json' | 'auto';
+
+const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
 const WAIT_SECONDS = 40;
 const REVEAL_DURATION_SECONDS = 10;
@@ -119,6 +132,69 @@ function mapCsvToQuestions(csvText: string): GapminderQuestion[] {
     }));
 }
 
+function isJsonQuizEntry(value: unknown): value is JsonQuizEntry {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.question === 'string' &&
+    typeof v.answer === 'string' &&
+    Array.isArray(v.wrongAlternatives) &&
+    v.wrongAlternatives.every((w) => typeof w === 'string')
+  );
+}
+
+function mapJsonToQuestions(data: unknown): GapminderQuestion[] {
+  if (!Array.isArray(data)) throw new Error('JSON muss ein Array von Fragen sein');
+
+  return data
+    .filter(isJsonQuizEntry)
+    .filter((e) => e.wrongAlternatives.length > 0)
+    .map((e, idx) => {
+      const texts = [e.answer, ...e.wrongAlternatives].slice(0, OPTION_LABELS.length);
+      return {
+        id: `json-${idx}`,
+        question: e.question,
+        moneyAmount: typeof e.moneyAmount === 'number' ? e.moneyAmount : undefined,
+        shuffleOptions: true,
+        options: texts.map((text, i) => ({
+          label: OPTION_LABELS[i],
+          text,
+          isCorrect: i === 0,
+          isCommonWrong: false,
+        })),
+      };
+    });
+}
+
+function shuffleOptions(q: GapminderQuestion): GapminderQuestion {
+  if (!q.shuffleOptions) return q;
+  const opts = [...q.options];
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return { ...q, options: opts.map((o, i) => ({ ...o, label: OPTION_LABELS[i] })) };
+}
+
+function detectFormat(url: string, contentType: string | null, text: string): 'csv' | 'json' {
+  if (contentType?.includes('json')) return 'json';
+  if (/\.json(\?|#|$)/i.test(url)) return 'json';
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith('[') || trimmed.startsWith('{')) return 'json';
+  return 'csv';
+}
+
+function parseQuestions(text: string, format: 'csv' | 'json'): GapminderQuestion[] {
+  if (format === 'json') {
+    return mapJsonToQuestions(JSON.parse(text));
+  }
+  return mapCsvToQuestions(text);
+}
+
+function formatMoney(amount: number): string {
+  return `${amount.toLocaleString('de-DE')} €`;
+}
+
 function PoopIcon({ className = 'w-10 h-10' }: { className?: string }) {
   return (
     <svg
@@ -180,12 +256,19 @@ function Hex({
 }
 
 export function GapminderQuizComponent({
+  url,
   csvUrl = '/data/ddf--entities--question.csv',
+  format = 'auto',
   autoAdvance = true,
+  source = 'gapminder',
 }: {
+  url?: string;
   csvUrl?: string;
+  format?: QuizFormat;
   autoAdvance?: boolean;
+  source?: string | null;
 }) {
+  const dataUrl = url ?? csvUrl;
   const [questions, setQuestions] = useState<GapminderQuestion[]>([]);
   const [current, setCurrent] = useState<GapminderQuestion | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(WAIT_SECONDS);
@@ -196,21 +279,23 @@ export function GapminderQuizComponent({
     if (pool.length === 0) return;
     const candidates = pool.length > 1 ? pool.filter((q) => q.id !== excludeId) : pool;
     const next = candidates[Math.floor(Math.random() * candidates.length)];
-    setCurrent(next);
+    setCurrent(shuffleOptions(next));
     setSecondsLeft(WAIT_SECONDS);
     setRevealed(false);
   }, []);
 
   useEffect(() => {
     let active = true;
-    fetch(csvUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load CSV (${res.status})`);
-        return res.text();
+    fetch(dataUrl)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Failed to load quiz data (${res.status})`);
+        return { text: await res.text(), contentType: res.headers.get('content-type') };
       })
-      .then((text) => {
+      .then(({ text, contentType }) => {
         if (!active) return;
-        const parsed = mapCsvToQuestions(text);
+        const resolved = format === 'auto' ? detectFormat(dataUrl, contentType, text) : format;
+        const parsed = parseQuestions(text, resolved);
+        if (parsed.length === 0) throw new Error('Keine gültigen Fragen gefunden');
         setQuestions(parsed);
         pickRandomQuestion(parsed);
       })
@@ -221,7 +306,7 @@ export function GapminderQuizComponent({
     return () => {
       active = false;
     };
-  }, [csvUrl, pickRandomQuestion]);
+  }, [dataUrl, format, pickRandomQuestion]);
 
   useEffect(() => {
     if (!current || revealed) return;
@@ -261,8 +346,8 @@ export function GapminderQuizComponent({
 
   if (!current) {
     return (
-<div className="${stage}">
-        Lade Gapminder-Frage...
+      <div className={`${stage} text-amber-200 text-2xl font-bold`}>
+        Lade Quiz-Frage...
       </div>
     );
   }
@@ -275,7 +360,17 @@ export function GapminderQuizComponent({
         {/* Scheinwerfer-Glanz */}
         <div className="pointer-events-none absolute -top-40 left-1/2 w-full -translate-x-1/2 rounded-full bg-sky-400/10 bg-[url(/MoneyPic.png)] bg-[length:60%] bg-center bg-no-repeat h-full" />
         {/* Frage */}
-        <div className="relative w-full max-w-6xl pt-2">
+        <div className="relative w-full max-w-6xl pt-2 flex flex-col items-center gap-4">
+          {/* Gewinnsumme */}
+          {current.moneyAmount !== undefined && (
+            <div className="w-full max-w-md">
+              <Hex notch={24} innerClassName="px-10 py-2">
+                <span className="block text-2xl sm:text-4xl font-black text-amber-300 tabular-nums drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+                  {formatMoney(current.moneyAmount)}
+                </span>
+              </Hex>
+            </div>
+          )}
           <Hex notch={56} innerClassName="px-16 sm:px-24 py-6 sm:py-8">
             <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
               {current.question}
@@ -371,7 +466,11 @@ export function GapminderQuizComponent({
           </div>
         </div>
 
+        {source && (
         <footer className="relative w-full max-w-6xl flex items-center justify-between text-xs sm:text-sm text-blue-200/70 border-t border-amber-400/30 pt-3">
+          {source !== 'gapminder' ? (
+            <span>{source}</span>
+          ) : (
           <span>
             Fragen & Daten:{' '}
             <a
@@ -384,9 +483,21 @@ export function GapminderQuizComponent({
             </a>{' '}
             (CC-BY 4.0)
           </span>
+          )}
         </footer>
+        )}
       </div>
        
     </div>
+  );
+}
+
+export function GremienQuizComponent() {
+  return (
+    <GapminderQuizComponent
+      url={process.env.NEXT_PUBLIC_GREMIENQUIZ_URL || 'https://api.fsie-kiel.de/assets/gremienquiz.json'}
+      format="json"
+      source="Gremienquiz der FSV IuE"
+    />
   );
 }
