@@ -52,7 +52,11 @@ export function useDashboardRotation(defaultIntervalMs = 30000) {
 
   const [step, setStep] = useState(0);
   const [slot, setSlot] = useState(0);
+  const [paused, setPaused] = useState(false);
   const lastRolledIds = useRef<Record<string, string>>({});
+  const remainingMs = useRef(defaultIntervalMs);
+  const startedAt = useRef(0);
+  const timerSlot = useRef(-1);
 
   const isMounted = now !== null;
 
@@ -89,19 +93,61 @@ export function useDashboardRotation(defaultIntervalMs = 30000) {
 
   const rotationInterval =
     (rotatingItem && COMPONENT_DURATIONS[rotatingItem.id]) || defaultIntervalMs;
+  const rotationIntervalRef = useRef(rotationInterval);
+  rotationIntervalRef.current = rotationInterval;
 
   useEffect(() => {
     if (poolComponents.length === 0) return;
-
     setSlot((s) => s + 1);
-    const timer = setTimeout(() => setStep((s) => s + 1), rotationInterval);
-    return () => clearTimeout(timer);
-  }, [step, rotatingItem, rotationInterval, poolComponents.length]);
+  }, [step, rotatingItem, poolComponents.length]);
+
+  // Restzeit merken, damit Pausieren nicht von vorne beginnt
+  useEffect(() => {
+    if (poolComponents.length === 0) return;
+    if (timerSlot.current !== slot) {
+      timerSlot.current = slot;
+      remainingMs.current = rotationIntervalRef.current;
+    }
+    if (paused) return;
+
+    startedAt.current = Date.now();
+    const timer = setTimeout(() => setStep((s) => s + 1), Math.max(0, remainingMs.current));
+    return () => {
+      clearTimeout(timer);
+      remainingMs.current -= Date.now() - startedAt.current;
+    };
+  }, [slot, paused, poolComponents.length]);
+
+  // Leertaste/P: Pause, Pfeil rechts/N: Skip
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+
+      switch (e.key) {
+        case ' ':
+        case 'p':
+        case 'P':
+          e.preventDefault();
+          setPaused((p) => !p);
+          break;
+        case 'ArrowRight':
+        case 'n':
+        case 'N':
+          e.preventDefault();
+          setStep((s) => s + 1);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return {
     priorityItem,
     rotatingItem,
     rotationInterval,
     progressKey: slot,
+    paused,
   };
 }

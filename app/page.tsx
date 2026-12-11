@@ -4,7 +4,7 @@ import { AnimatedCard } from "./components/AnimatedCard";
 import { useDashboardRotation } from "./hooks/useDashboardRotation.";
 
 export default function Home() {
-  const { priorityItem, rotatingItem, rotationInterval, progressKey } = useDashboardRotation(30000);
+  const { priorityItem, rotatingItem, rotationInterval, progressKey, paused } = useDashboardRotation(30000);
 
   const PriorityComp = priorityItem?.component;
   const RotatingComp = rotatingItem?.component;
@@ -29,10 +29,17 @@ export default function Home() {
             key={progressKey}
             className="h-full bg-[#00305D]"
             style={{
-              animation: `progressAnimation ${rotationInterval}ms linear forwards`
+              animation: `progressAnimation ${rotationInterval}ms linear forwards`,
+              animationPlayState: paused ? 'paused' : 'running',
             }}
           />
         </div>
+
+        {paused && (
+          <div className="absolute bottom-5 right-4 z-50 rounded-lg bg-[#00305D]/90 px-3 py-1.5 text-sm font-semibold text-white shadow-lg">
+            ⏸ Pausiert
+          </div>
+        )}
       </section>
       }
 
