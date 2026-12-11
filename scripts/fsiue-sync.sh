@@ -2,17 +2,21 @@
 # Synchronisiert die Daten fuer das Datapack fsiue:
 #  - /tode:   Reihenfolge der Spieler nach Anzahl der Tode
 #  - /sgtode: Tode pro Studiengang
+#  - Gesamtzahl der Tode fuer die Server-Meilensteine
 #  - Fake-Profs aus profs.txt
 # und schreibt tode.json fuer das Dashboard.
 # RCON-Passwort und -Port werden aus server.properties gelesen.
+# profs.txt liegt in /home/fsie/minecraft/fsiue/ (nicht im Repo), tode.json landet neben diesem Skript.
+
+export SKRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
 python3 - <<'EOF'
 import json, os, re, subprocess, datetime
 
 SERVER   = "/home/fsie/minecraft"
 MCRCON   = "/home/fsie/mcrcon/mcrcon"
-PROFS    = f"{SERVER}/fsiue/profs.txt"
-JSON_OUT = f"{SERVER}/fsiue/tode.json"
+PROFS    = f"{SERVER}/fsiue/profs.txt"   # bewusst ausserhalb des Git-Repos
+JSON_OUT = os.path.join(os.environ["SKRIPT_DIR"], "tode.json")
 
 STUDIENGAENGE = [  # Team, Kuerzel, Farbe
     ("sg_e",    "E",    "gold"),
@@ -21,6 +25,10 @@ STUDIENGAENGE = [  # Team, Kuerzel, Farbe
     ("sg_ming", "MING", "aqua"),
     ("sg_wing", "WING", "yellow"),
     ("sg_cs",   "CS",   "light_purple"),
+    ("sg_met",  "MET",  "blue"),
+    ("sg_mcs",  "MCS",  "dark_purple"),
+    ("sg_mbt",  "MBT",  "dark_green"),
+    ("sg_jura", "JURA", "dark_aqua"),
     ("sg_gast", "Gast", "gray"),
 ]
 
@@ -63,6 +71,15 @@ namen = sorted({u["name"] for u in json.load(open(f"{SERVER}/usercache.json", en
 tode = {n: tode_von(n) for n in namen}
 spieler = sorted(tode.items(), key=lambda x: (-x[1], x[0].lower()))
 liste_schreiben("fsiue:tode", [f'{{n:"{n}"}}' for n, _ in spieler])
+
+# --- Gesamtzahl der Tode fuer die Server-Meilensteine (je 100) ---
+# Das Datapack zaehlt jeden Tod sofort mit; hier wird der Zaehler korrigiert.
+# Beim allerersten Lauf werden bereits erreichte Hunderter als gemeldet markiert.
+gesamt = sum(tode.values())
+rcon(f"scoreboard players set #gesamt fsiue {gesamt}")
+if "has" not in rcon("scoreboard players get #init fsiue"):
+    rcon(f"scoreboard players set #ms_letzter fsiue {gesamt // 100}")
+    rcon("scoreboard players set #init fsiue 1")
 
 # --- /sgtode ---
 sg = []
