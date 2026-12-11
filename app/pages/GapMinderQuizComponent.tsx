@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, type CSSProperties, type ReactNode } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useDashboardPaused } from '../context/DashboardPauseContext';
+import { QUIZ_REVEAL_SECONDS, QUIZ_WAIT_SECONDS } from '../constants/componentDuration';
 
 interface QuizOption {
   label: string;
@@ -33,8 +34,8 @@ type QuizFormat = 'csv' | 'json' | 'auto';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
-const WAIT_SECONDS = 40;
-const REVEAL_DURATION_SECONDS = 10;
+const WAIT_SECONDS = QUIZ_WAIT_SECONDS;
+const REVEAL_DURATION_SECONDS = QUIZ_REVEAL_SECONDS;
 
 function parseCSV(csvText: string): Record<string, string>[] {
   const rows: string[][] = [];
