@@ -1,23 +1,26 @@
 #!/bin/bash
+# Stoppt den MC-Server, stellt den Wecker auf WECKZEIT und schaltet den Rechner aus.
+# Uhrzeiten stehen in shutdown.conf. Die Warnungen aufm MC-Server davor macht shutdown-warning.sh.
 
-MC_RAW=$(printf '\xFE\x01' | nc -w 1 localhost 25565 2>/dev/null)
+source "$(dirname "$(readlink -f "$0")")/shutdown.conf"
 
+cd /home/fsie/minecraft
+PW=$(grep '^rcon.password=' server.properties | cut -d= -f2-)
+PORT=$(grep '^rcon.port=' server.properties | cut -d= -f2-)
+rcon() { /home/fsie/mcrcon/mcrcon -P "${PORT:-25575}" -p "$PW" "$@"; }
 
-if [ -z "$MC_RAW" ]; then
-    ONLINE="false"
-    PLAYERS_CONNECTED=0
-else
-    ONLINE="true"
-    PLAYERS_CONNECTED=$(echo "$MC_RAW" | sed 's/\x00\x00\x00/\n/g' | tr -d '\0' | tail -n 1)
-    P2=$(echo "$MC_RAW" | sed 's/\x00\x00\x00/\n/g' | tr -d '\0' | tail -n 1 | cut -c44-)
-    PLAYERS_CONNECTED=$(echo "${P2}/100" | bc)
-    if ! [[ "$PLAYERS_CONNECTED" =~ ^[0-9]+$ ]]; then
-        PLAYERS_CONNECTED=0
-    fi
-fi
+# Zeitpunkt des nächsten Shutdowns (liegt die Uhrzeit heute schon zurueck: morgen)
+ZIEL=$(date -d "$SHUTDOWN" +%s)
+[ "$ZIEL" -le "$(date +%s)" ] && ZIEL=$((ZIEL + 86400))
+WARTEN=$(( ZIEL - $(date +%s) ))
+[ "$WARTEN" -gt 0 ] && sleep "$WARTEN"
 
-HOUR=$((10#$(date +%H)))
+# Server sauber stoppen (Paper speichert die MC-Welt)
+rcon "stop"
+sleep 20
 
-if [ "$ONLINE" = "false" ] || [ "$PLAYERS_CONNECTED" -eq 0 ] || ( [ "$HOUR" -ge 0 ] && [ "$HOUR" -lt 6 ] ) then
-	poweroff
-fi
+# nächstes Vorkommen von WECKZEIT (liegt es heute schon in der Vergangenheit, dann morgen)
+WECKEN=$(date -d "$WECKZEIT" +%s)
+[ "$WECKEN" -le "$(date +%s)" ] && WECKEN=$((WECKEN + 86400))
+
+/usr/sbin/rtcwake -m no -t "$WECKEN" && /usr/bin/systemctl poweroff
