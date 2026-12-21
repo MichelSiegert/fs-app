@@ -5,6 +5,7 @@ import { MensaComponent } from './pages/MensaComponent';
 import { BusComponent } from './pages/BusComponent';
 import { ROLLED_POOLS } from './pools/rolledPools';
 import { DashboardComponentConfig } from './types/DashboardComponenttConfig';
+import { getMensaMeals } from './hooks/useDashboardRotation.';
 
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
@@ -76,10 +77,11 @@ function isMensaHours(now: Date) {
     return mins >= 10 * 60 && mins < 12 * 60 + 45;
 };
 
-function isMensaVisible(now: Date){
-    const mins = now.getHours() * 60 + now.getMinutes();
-    return mins < 14 * 60 + 20 && ![0,6].includes(now.getDay());
-};
+function isMensaVisible(now: Date) {
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const meals = getMensaMeals();
+  return mins < 14 * 60 + 20 && ![0, 6].includes(now.getDay()) && (meals?.length ?? 0) > 0;
+}
 
 function busSchedule(now: Date) {return true;}
 

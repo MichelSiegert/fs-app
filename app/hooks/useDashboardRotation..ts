@@ -7,8 +7,6 @@ import { COMPONENT_PRIORITIES } from '../constants/componentPriorities';
 import { COMPONENT_DURATIONS } from '../constants/componentDuration';
 import { DASHBOARD_COMPONENTS } from '../registry';
 
-
-
 function useNow(refreshMs = 60000) {
   const [now, setNow] = useState<Date | null>(null);
 
@@ -19,6 +17,53 @@ function useNow(refreshMs = 60000) {
   }, [refreshMs]);
 
   return now;
+}
+
+type MensaMeal = { meal: string; price: string };
+
+let currentMensaMeals: MensaMeal[] | undefined;
+const mensaListeners = new Set<() => void>();
+
+export function getMensaMeals() {
+  return currentMensaMeals;
+}
+
+export function useMensaMeals(refreshMs = 60000) {
+  const [meals, setMeals] = useState<MensaMeal[] | undefined>(currentMensaMeals);
+
+  useEffect(() => {
+    const onChange = () => setMeals(currentMensaMeals);
+    mensaListeners.add(onChange);
+
+    let active = true;
+    const controller = new AbortController();
+
+    const fetchMeals = async () => {
+      try {
+        const res = await fetch('/api/mensa', { signal: controller.signal });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        currentMensaMeals = data.meals;
+        mensaListeners.forEach((fn) => fn());
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    };
+
+    fetchMeals();
+    const timer = refreshMs > 0 ? setInterval(fetchMeals, refreshMs) : undefined;
+
+    return () => {
+      active = false;
+      mensaListeners.delete(onChange);
+      controller.abort();
+      if (timer) clearInterval(timer);
+    };
+  }, [refreshMs]);
+
+  return meals;
 }
 
 function useCoffeeCups(refreshMs = 60000) {
@@ -41,14 +86,17 @@ function useCoffeeCups(refreshMs = 60000) {
   return cups;
 }
 
-function getPriority(id: string, coffeeCups?: number) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function getPriority(id: string, coffeeCups?: number, hasFood? : any) {
   if (id === 'coffee') return coffeeCups === 0 ? 9000 : -1;
+  if (id === 'mensa')return hasFood?.length ? 1 : -1;
   return COMPONENT_PRIORITIES[id] ?? 0;
 }
 
 export function useDashboardRotation(defaultIntervalMs = 30000) {
   const now = useNow();
   const coffeeCups = useCoffeeCups();
+  const mensaMeals = useMensaMeals();
 
   const [step, setStep] = useState(0);
   const [slot, setSlot] = useState(0);
@@ -69,8 +117,8 @@ export function useDashboardRotation(defaultIntervalMs = 30000) {
     if (!now) return undefined;
     return visibleComponents
       .filter((item) => item.priorityReason?.(now))
-      .sort((a, b) => getPriority(b.id, coffeeCups) - getPriority(a.id, coffeeCups))[0];
-  }, [visibleComponents, now, coffeeCups]);
+      .sort((a, b) => getPriority(b.id, coffeeCups, mensaMeals) - getPriority(a.id, coffeeCups, mensaMeals))[0];
+  }, [now, visibleComponents, coffeeCups, mensaMeals]);
 
   const poolComponents = useMemo(
     () => visibleComponents.filter((item) => item.id !== priorityItem?.id),
