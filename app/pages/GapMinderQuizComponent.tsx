@@ -377,6 +377,7 @@ export function GapminderQuizComponent({
           <Hex notch={56} innerClassName="px-16 sm:px-24 py-6 sm:py-8">
             <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
               {current.question}
+              {/*Two trains, Train A and Train B, simultaneously depart Station A and Station B. Station A and Station B are 252.5 miles apart from each other. Train A is moving at 124.7mph towards Station B, and Train B is moving at 253.5mph towards station A. If both trains departed at 10:00AM and it is now 10:08, how much longer until both trains pass each other?*/}
             </h2>
           </Hex>
         </div>
