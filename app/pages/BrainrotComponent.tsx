@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDashboardPaused } from '../context/DashboardPauseContext';
 
-const VIDEOS = ['surfer.mp4', 'parkour.mp4', 'duel.mp4'];
+const VIDEOS = ['surfer.mp4', 'parkour.mp4', 'duel.mp4', 'ExMat.mp4'];
 const END_BUFFER_SECONDS = 30;
 
 export default function BrainrotComponent() {

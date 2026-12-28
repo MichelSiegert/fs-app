@@ -5,6 +5,8 @@ import { MensaComponent } from './pages/MensaComponent';
 import { BusComponent } from './pages/BusComponent';
 import { ROLLED_POOLS } from './pools/rolledPools';
 import { DashboardComponentConfig } from './types/DashboardComponenttConfig';
+import { GapminderQuizComponent } from './pages/GapMinderQuizComponent';
+import BrainrotComponent from './pages/BrainrotComponent';
 
 
 export const DASHBOARD_COMPONENTS: DashboardComponentConfig[] = [
