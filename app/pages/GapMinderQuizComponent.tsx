@@ -463,9 +463,6 @@ export function GapminderQuizComponent({
               >
                 {secondsLeft}
               </div>
-              <span className="text-xl sm:text-2xl font-semibold uppercase tracking-widest text-amber-200/80">
-                Auflösung in {secondsLeft}...
-              </span>
             </div>
           </div>
         </div>
